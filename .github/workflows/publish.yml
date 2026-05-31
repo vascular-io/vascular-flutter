@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: publish-${{ github.ref }}
@@ -70,5 +71,5 @@ jobs:
       - run: flutter pub publish --dry-run
 
       - name: Publish to pub.dev
-        run: dart pub publish --force
+        run: flutter pub publish --force
         
