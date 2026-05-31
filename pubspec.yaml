@@ -1,0 +1,17 @@
+name: vascular_flutter
+description: "The Vascular flutter plugin. This package implements a cross-platform plugin interface to vascular's iOS and Android native SDKs. This allows core Vascular functionality to be implemented by Flutter apps written in dart. The available core Vascular functionality currently includes: message center, and user manager."
+version: 2.2.0
+homepage: http://www.vascular.io/
+repository: https://github.com/vascular-io/vascular-flutter
+
+environment:
+  sdk: '>=2.19.0 <4.0.0'
+
+dependencies: 
+  grpc: ^5.1.0
+  protobuf: ^6.0.0
+  async: ^2.13.1
+  fixnum: ^1.1.1
+
+dev_dependencies:
+  test: ^1.24.9

@@ -1,0 +1,64 @@
+name: Pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CONTRACTS_PATH: _contracts
+
+jobs:
+  validate:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout package
+        uses: actions/checkout@v6
+
+      - name: Checkout contracts
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.CONTRACTS_REPOSITORY }}
+          token: ${{ secrets.CONTRACTS_REPO_TOKEN }}
+          path: ${{ env.CONTRACTS_PATH }}
+          ref: main
+
+      - name: Install Task
+        uses: arduino/setup-task@v2
+
+      - name: Generate Dart stubs
+        working-directory: ${{ env.CONTRACTS_PATH }}
+        env:
+          BUILDKIT_PROGRESS: quiet
+          DOCKER_BUILDKIT: '1'
+        run: |
+          test -f Taskfile.yml
+          task gen-dart
+
+      - name: Copy generated Dart into package
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="${CONTRACTS_PATH}/dart/lib/src/vascular"
+          dest="lib/src/vascular"
+          test -d "$src"
+          mkdir -p "$dest"
+          rsync -a --delete "${src}/" "${dest}/"
+
+      - name: Remove contracts from runner
+        run: rm -rf "${CONTRACTS_PATH}"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.x'
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter pub publish --dry-run
